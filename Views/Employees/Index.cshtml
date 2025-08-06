@@ -1,0 +1,59 @@
+﻿@model IEnumerable<Task2Mvc.Models.Employee>
+
+@{
+    ViewData["Title"] = "Employees";
+}
+
+<h1>Employees</h1>
+
+<!-- 🔍 فلترة حسب القسم -->
+<form method="get" asp-action="Index" class="mb-3">
+    <div class="form-inline">
+        <label for="departmentId" class="mr-2">اختر قسم:</label>
+        <select id="departmentId" name="departmentId" class="form-control mr-2"
+                asp-items="@(ViewData["Departments"] as SelectList)">
+            <option value="">-- كل الأقسام --</option>
+        </select>
+        <button type="submit" class="btn btn-primary ml-2">Filter by Department</button>
+    </div>
+</form>
+
+<!-- 👇 Create button يظهر بس للأدمين -->
+@if (User.IsInRole("Admin"))
+{
+    <p>
+        <a asp-action="Create" class="btn btn-success">Create New</a>
+    </p>
+}
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.First().FirstName)</th>
+            <th>@Html.DisplayNameFor(model => model.First().LastName)</th>
+            <th>Department</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.FirstName</td>
+                <td>@item.LastName</td>
+                <td>@item.Department?.Name</td>
+                <td>
+                    <!-- 👇 لو Admin يقدر يعمل Edit/Delete -->
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="Edit" asp-route-id="@item.EmployeeId" class="btn btn-sm btn-warning">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@item.EmployeeId" class="btn btn-sm btn-danger">Delete</a>
+                    }
+
+                    <!-- 👇 Details تظهر للجميع -->
+                    <a asp-action="Details" asp-route-id="@item.EmployeeId" class="btn btn-sm btn-info">Details</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
